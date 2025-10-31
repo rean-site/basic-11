@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Responsive Navbar — Slide + Dark/Light</title>
+<style>
+  :root{
+    --bg: #ffffff;
+    --panel: #f5f5f5;
+    --text: #222;
+    --muted: #6b6b6b;
+    --accent: #111;
+    --glass: rgba(0,0,0,0.04);
+    --radius: 12px;
+    --nav-height: 72px;
+    --transition: 280ms cubic-bezier(.2,.9,.2,1);
+  }
+
+  /* Dark theme variables */
+  :root[data-theme="dark"]{
+    --bg: #0f1113;
+    --panel: #121416;
+    --text: #e8eef6;
+    --muted: #9aa3b2;
+    --accent: #fff;
+    --glass: rgba(255,255,255,0.03);
+  }
+
+  /* Basic reset */
+  *{box-sizing: border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background:var(--bg);
+    color:var(--text);
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    line-height:1.2;
+  }
+
+  .theme-toggle svg {
+  color: var(--text); /* this controls icon color */
+  transition: color 0.3s;
+}
+
+
+  /* Navbar */
+  .navbar{
+    height:var(--nav-height);
+    display:flex;
+    align-items:center;
+    gap:16px;
+    padding:12px 28px;
+    position:relative;
+    z-index:40;
+    background: linear-gradient(180deg, var(--bg), var(--bg));
+    box-shadow: 0 1px 0 var(--glass);
+  }
+
+  .container{
+    width:100%;
+    max-width:1100px;
+    margin:0 auto;
+    display:flex;
+    justify-content: space-between;
+    align-items:center;
+    gap:12px;
+    position:relative;
+  }
+
+  /* Left: logo */
+  .logo{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-weight:600;
+    font-size:16px;
+    color:var(--text);
+    flex:0 0 auto;
+  }
+  .logo img{
+    width:22px;
+    height:22px;
+    object-fit:cover;
+    border-radius:4px;
+  }
+
+  /* Center: menu */
+  .menu{
+    display:flex;
+    gap:18px;
+    list-style:none;
+    margin:0;
+    padding:0;
+    align-items:center;
+    justify-content:center;
+    flex:1 1 auto; /* takes remaining space */
+  }
+
+  .menu li a{
+    text-decoration:none;
+    color:var(--muted);
+    padding:8px 14px;
+    border-radius:10px;
+    font-size:14px;
+    transition: background var(--transition), color var(--transition), transform 160ms;
+    display:inline-block;
+  }
+
+  .menu li a:hover{
+    background:var(--panel);
+    color:var(--text);
+    transform: translateY(-1px);
+  }
+
+  .menu li.active a{
+    background:var(--panel);
+    color:var(--text);
+    font-weight:600;
+  }
+
+  /* Right: actions */
+  .actions{
+    display:flex;
+    gap:12px;
+    align-items:center;
+    flex:0 0 auto;
+  }
+
+  .cta{
+    background:var(--accent);
+    color:var(--panel);
+    border:none;
+    padding:9px 16px;
+    border-radius:20px;
+    font-weight:600;
+    cursor:pointer;
+    font-size:13px;
+    transition: transform 180ms, opacity 160ms;
+    box-shadow: 0 6px 18px rgba(16,16,16,0.06);
+  }
+  .cta:active{transform:translateY(1px)}
+  .icon-btn{
+    background:transparent;
+    border: none;
+    padding:8px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:10px;
+    cursor:pointer;
+  }
+  .icon-btn:focus{outline:2px solid rgba(0,0,0,0.06)}
+
+  /* Hamburger (mobile) */
+  .hamburger{
+    display:none;
+    width:44px;
+    height:44px;
+    align-items:center;
+    justify-content:center;
+    border-radius:10px;
+    cursor:pointer;
+    background:transparent;
+    border:none;
+  }
+
+  /* hamburger lines */
+  .hamburger .box{
+    width:22px;
+    height:16px;
+    position:relative;
+    display:inline-block;
+  }
+  .hamburger .box span{
+    position:absolute;
+    left:0;
+    right:0;
+    height:2px;
+    background:var(--text);
+    border-radius:2px;
+    transform-origin:center;
+    transition: transform 300ms cubic-bezier(.2,.9,.2,1), opacity 200ms, top 300ms;
+  }
+  .hamburger .box span:nth-child(1){ top:0 }
+  .hamburger .box span:nth-child(2){ top:7px }
+  .hamburger .box span:nth-child(3){ top:14px }
+
+  /* when open -> X */
+  .hamburger.open .box span:nth-child(1){
+    top:7px;
+    transform: rotate(45deg);
+  }
+  .hamburger.open .box span:nth-child(2){
+    opacity:0;
+  }
+  .hamburger.open .box span:nth-child(3){
+    top:7px;
+    transform: rotate(-45deg);
+  }
+
+  /* Mobile menu panel (slide down) */
+  .mobile-panel{
+    position:absolute;
+    left:0;
+    right:0;
+    top:calc(var(--nav-height));
+    background:var(--bg);
+    padding:18px 20px;
+    display:none;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+    border-bottom-left-radius:14px;
+    border-bottom-right-radius:14px;
+    transform-origin: top center;
+    z-index:30;
+  }
+
+  .mobile-panel.show{
+    display:block;
+    animation: slideDown 320ms var(--transition);
+  }
+
+  @keyframes slideDown{
+    from{ transform: translateY(-6px); opacity:0 }
+    to{ transform: translateY(0); opacity:1 }
+  }
+
+  .mobile-menu{
+    list-style:none;
+    padding:0;
+    margin:0 0 12px 0;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+
+  .mobile-menu a{
+    padding:12px 14px;
+    border-radius:10px;
+    text-decoration:none;
+    color:var(--text);
+    background:transparent;
+    transition: background var(--transition);
+    font-weight:600;
+  }
+
+  .mobile-menu a:hover{ background:var(--panel) }
+
+  .mobile-cta{
+    display:block;
+    width:100%;
+    text-align:center;
+    padding:10px 12px;
+    border-radius:12px;
+    background:var(--accent);
+    color:var(--panel);
+    font-weight:700;
+    text-decoration:none;
+  }
+
+  /* small screen adjustments */
+  @media (max-width: 777px){
+    .menu{ display:none }            /* hide desktop menu */
+    .cta{ display:none }             /* hide desktop CTA */
+    .hamburger{ display:flex }       /* show hamburger */
+    .icon-btn.theme-toggle{ display:inline-flex }
+    .container{ padding-right:6px }
+  }
+
+  /* larger screens: make menu centered visually */
+  @media (min-width: 881px){
+    .menu{ justify-content:center; }
+    .mobile-panel{ display:none !important; }
+  }
+
+  /* small visual polish for active link highlight (desktop) */
+  .menu li.active a{
+    box-shadow: inset 0 -100px 0 0 var(--panel);
+  }
+
+  /* tiny responsive typography */
+  @media (max-width:480px){
+    .logo{ font-size:15px }
+    .container{ padding-left:14px; padding-right:14px }
+  }
+
+  /* accessibility focus */
+  a:focus, button:focus { outline: 3px solid rgba(99,102,241,0.12); outline-offset:3px; }
+
+  /* Demo page content below navbar */
+  main{
+    padding:32px;
+    max-width:1100px;
+    margin: 18px auto;
+  }
+  .demo-box{
+    background:var(--panel);
+    border-radius:14px;
+    padding:18px;
+    color:var(--muted);
+  }
+</style>
+</head>
+<body>
+  <header class="navbar" role="banner">
+    <div class="container" role="navigation" aria-label="Top Navigation">
+      <!-- LEFT: Logo -->
+      <div class="logo" aria-hidden="false">
+        <!-- small inline placeholder logo -->
+        <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20'><rect width='20' height='20' rx='4' fill='%23139b93'/></svg>" alt="">
+        <span>Humana</span>
+      </div>
+
+      <!-- CENTER: Desktop Menu -->
+      <ul class="menu" id="desktopMenu">
+        <li><a href="#">Features</a></li>
+        <li><a href="#">Pricings</a></li>
+        <li class="active"><a href="#">Guides</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+
+      <!-- RIGHT: actions -->
+      <div class="actions">
+        <!-- Theme toggle (sun/moon icons) -->
+        <button class="icon-btn theme-toggle" id="themeToggle" aria-label="Toggle theme" title="Toggle dark / light">
+          <!-- Sun / Moon icon (we'll switch based on theme via JS) -->
+          <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <g stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+              <path id="themeIconPath" d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4M12 8a4 4 0 100 8 4 4 0 000-8z"></path>
+            </g>
+          </svg>
+        </button>
+
+        <button class="cta">Get in Touch</button>
+
+        <!-- Hamburger (mobile) -->
+        <button class="hamburger" id="hamburger" aria-expanded="false" aria-controls="mobilePanel" aria-label="Open menu">
+          <span class="box" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <!-- mobile sliding panel -->
+    <div id="mobilePanel" class="mobile-panel" role="menu" aria-hidden="true">
+      <ul class="mobile-menu" id="mobileMenu">
+        <li><a href="#" role="menuitem">Features</a></li>
+        <li><a href="#" role="menuitem">Pricings</a></li>
+        <li><a href="#" role="menuitem" aria-current="page">Guides</a></li>
+        <li><a href="#" role="menuitem">Contact</a></li>
+      </ul>
+
+      <a href="#" class="mobile-cta" role="button">Get in Touch</a>
+    </div>
+  </header>
+
+  <main>
+    <h1>Responsive Navbar — Slide + Dark/Light</h1>
+    <p style="color:var(--muted)">Resize the window to see the mobile slide-down menu and use the sun/moon toggle to switch themes. Theme choice is remembered using <code>localStorage</code>.</p>
+
+    <div class="demo-box" style="margin-top:18px">
+      <strong style="display:block;margin-bottom:12px">Notes</strong>
+      <ul style="color:var(--muted);line-height:1.6">
+        <li>Desktop: centered menu with a right action area.</li>
+        <li>Mobile: hamburger toggles a slide-down panel that contains menu + CTA.</li>
+        <li>Animated hamburger smoothly morphs into an X icon.</li>
+        <li>Theme toggle uses <code>data-theme</code> on <code>&lt;html&gt;</code> and persists in localStorage.</li>
+      </ul>
+    </div>
+  </main>
+
+<script>
+  (function(){
+    const html = document.documentElement;
+    const hamburger = document.getElementById('hamburger');
+    const mobilePanel = document.getElementById('mobilePanel');
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIconPath = document.getElementById('themeIconPath');
+
+    // --- Theme handling ---
+    const THEME_KEY = 'site-theme';
+    const saved = localStorage.getItem(THEME_KEY);
+
+    function applyTheme(theme){
+      if(theme === 'dark'){
+        html.setAttribute('data-theme','dark');
+        // moon icon (crescent)
+        themeIconPath.setAttribute('d', 'M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z');
+      } else {
+        html.removeAttribute('data-theme');
+        // sun icon
+        themeIconPath.setAttribute('d', 'M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4M12 8a4 4 0 100 8 4 4 0 000-8z');
+      }
+    }
+
+    // init theme (prefer saved, then prefer system)
+    if(saved === 'dark' || saved === 'light'){
+      applyTheme(saved);
+    } else {
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      applyTheme(prefersDark ? 'dark' : 'light');
+    }
+
+    themeToggle.addEventListener('click', () => {
+      const current = html.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      const next = current === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      localStorage.setItem(THEME_KEY, next);
+    });
+
+    // --- Mobile menu toggling ---
+    function openMenu(){
+      hamburger.classList.add('open');
+      hamburger.setAttribute('aria-expanded','true');
+      mobilePanel.classList.add('show');
+      mobilePanel.setAttribute('aria-hidden','false');
+      // disable body scroll while open
+      document.body.style.overflow = 'hidden';
+    }
+    function closeMenu(){
+      hamburger.classList.remove('open');
+      hamburger.setAttribute('aria-expanded','false');
+      mobilePanel.classList.remove('show');
+      mobilePanel.setAttribute('aria-hidden','true');
+      document.body.style.overflow = '';
+    }
+
+    hamburger.addEventListener('click', ()=>{
+      const isOpen = hamburger.classList.contains('open');
+      if(isOpen) closeMenu(); else openMenu();
+    });
+
+    // close menu when clicking outside mobilePanel (on small screens)
+    document.addEventListener('click', (ev)=>{
+      const target = ev.target;
+      const mobileShown = mobilePanel.classList.contains('show');
+      if(!mobileShown) return;
+      // if click is inside panel or hamburger, do nothing
+      if(mobilePanel.contains(target) || hamburger.contains(target)) return;
+      // otherwise close
+      closeMenu();
+    });
+
+    // close on Escape
+    document.addEventListener('keydown', (ev)=>{
+      if(ev.key === 'Escape' && mobilePanel.classList.contains('show')){
+        closeMenu();
+      }
+    });
+
+    // Accessibility: When resizing to desktop, ensure mobile menu is closed
+    let resizeTimer;
+    window.addEventListener('resize', ()=>{
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(()=>{
+        if(window.innerWidth > 880){
+          // ensure body scroll unlocked
+          document.body.style.overflow = '';
+          closeMenu();
+        }
+      }, 120);
+    });
+
+    // ensure link clicks close the mobile menu
+    document.getElementById('mobileMenu').addEventListener('click', (ev)=>{
+      if(ev.target.tagName.toLowerCase() === 'a'){
+        closeMenu();
+      }
+    });
+
+  })();
+</script>
+</body>
+</html>
